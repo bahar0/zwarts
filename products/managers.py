@@ -3,10 +3,6 @@ import typing as t
 from django.db import models
 from django.db.models import Q
 
-import re
-from django.db import models
-from django.db.models import Q
-
 if t.TYPE_CHECKING:
     from .models import Product
 
