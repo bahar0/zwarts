@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h1 class="d-flex flex-column justify-content-center align-items-center template-header text-white">YOUR SEARCH</h1>
+<div class="row">
+    <div class="col-md-5">
+        <div class="filter-summary ms-3">
+            <h5 class="text-decoration-underline mb-3">Displaying your choices:</h5>
+            <p class="mt-2">
+                {% if filtered_categories %}
+                <strong>{{ filtered_categories|slice:"0:-1"|join:", " }}</strong>
+                {% if filtered_categories|length > 1 %} &amp;{% endif %}
+                <strong>{{ filtered_categories|last }}</strong>
+                {% endif %}
+            </p>
+            <p>
+                {% if filtered_origin_image_tuples %}
+                from
+                <strong>
+                    {% for origin_image_tuple in filtered_origin_image_tuples %}
+                    <img src="{{ origin_image_tuple.0 }}" class="flag-icon ms-1 me-2">{{ origin_image_tuple.1 }}
+                    {% if not forloop.last %}
+                    {% if forloop.revcounter == 2 %} &amp;{% else %}, {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                </strong>
+                {% endif %}
+            </p>
+
+
+            <p>{% if filtered_artists %}
+                by artist(s):
+                <strong>{{ filtered_artists|slice:"0:-1"|join:", " }}</strong>
+                {% if filtered_artists|length > 1 %} &amp;{% endif %}
+                <strong>{{ filtered_artists|last }}</strong>
+                {% endif %}
+            </p>
+
+            {% if filtered_price %}
+            <p>under the value of $<strong>{{ filtered_price }}</strong></p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-2">
+    </div>
+    <div class="col-md-5">
+        <div class="refine-search me-3">
+            {% if origins_not_matching_artists %}
+            <p>
+            <p class="product-header">It seems you are also interested in art from {% for origin in origins_not_matching_artists %}
+                <label class="fw-bold product-header">{{ origin }}</label> {% if not forloop.last %}
+                {% if forloop.revcounter == 2 %} &amp;{% else %}, {% endif %}
+                {% endif %}{% endfor %} although it didn't match any of the artists you selected.
+            </p>
+            </p>
+
+            {% endif %}
+            <div class="row">
+                <div>
+                    <p class="product-header">Refine your search here:
+                </div>
+                <div class="me-3 ms-0 w-50">
+                    <p >{{ searchmodal_html|safe }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row cardrow">
+    {% for product in filtered_products %}
+    <div class="col-lg-3 col-md-6 mb-3 ps-2">
+        <div class="card card-smaller user-select-none">
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" data-bs-toggle="modal"
+                data-bs-target="#myModal{{ product.pk }}">
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }} {% if product.status %} <span class="text-danger">"HOT SALE"</span>{% endif %}</h5>
+                <p class="card-text m-0">{{ product.description }}</p>
+                <div class="d-flex justify-content-start m-0">
+                    <p class="card-text fw-bold mt-3 me-5 mr-5">{{ product.artist }}</p>
+                    <div class="d-flex align-items-center">
+                        <img src="{{ product.origin_image.url }}" alt="{{ product.origin }}"
+                            class="flag-icon mt-2 pl-3 pe-2">
+                        <p class="card-text mt-3">{{ product.origin }}</p>
+                    </div>
+                </div>
+                <p><span class="fw-bold">Style: </span>{{ product.style }}</p>
+                <p class="card-text">Price: ${{ product.price }}</p>
+                <form method="post" action="{% url 'cart:add_to_cart' product.id %}" target="cart-iframe">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" id="add-to-cart-button{{ product.pk }}" class="btn btn-dark add-to-cart-button" 
+                    data-bs-toggle="modal" data-bs-target="#staticBackdrop{{ product.pk }}" 
+                    data-product-id="{{ product.pk }}">Add to Cart</button>
+                </form>
+                <iframe name="cart-iframe" id="cart-iframe" style="display:none;"></iframe>
+            </div>
+        </div>
+    </div>
+    <!-- Modals -->
+    <div class="modal fade" id="myModal{{ product.pk }}" tabindex="-1"
+    aria-labelledby="exampleModalLabel{{ product.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+      <div class="modal-content">
+        <div class="modal-header">
+          <p>{{ product.name }} by {{ product.artist }}</p>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
+        </div>
+      </div>
+    </div>
+  </div>
+    {% endfor %}
+</div>
+
+{% for product in filtered_products %}
+<div class="modal productaddedmodal fade" id="staticBackdrop{{ product.pk }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">Product Added</h5>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-thumbnail cart-img card-img-top" style= "width: 7rem; height: auto;" data-bs-toggle="modal" data-bs-target="#myModal{{ product.pk }}">
+                </div>
+                <div class="col-md-8">
+                    You have successfully added <label class="fw-bold">{{ product.name }}</label> by <label class="fw-bold">{{ product.artist }}</label> to your cart
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

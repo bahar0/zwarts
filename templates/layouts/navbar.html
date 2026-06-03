@@ -1,0 +1,138 @@
+<!-- navbar.html -->
+<nav class="navbar navbar-expand-lg navbar-light bg-dark  w-100" id="Navbar">
+    <div class="container navcontainer">
+        <!-- First navbar (top) with sign-up, login, and basket links -->
+        <div class="col-md-2 d-flex justify-content-between">
+            <div class="row zawadi">
+                <a class="navbar-brand text-white mb-0 brand-link" href="{% url 'products:home' %}">Zawadi African
+                    Art</a>
+                <img src="https://res.cloudinary.com/dj3upv8lw/image/upload/v1694301588/geography-icon-africa_krdrhf_p82puu.png"
+                    class="africa-icon img-fluid mt-0">
+            </div>
+        </div>
+        <div class="col-md-8 d-flex justify-content-center">
+            <!-- Additional nav links (center-aligned) -->
+            <ul class="navbar-nav mx-auto mt-5">
+                <!-- Home link -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'products:home' %}">Home</a>
+                </li>
+                <!-- Products link with dropdown menu -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" id="productsDropdown" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        Products
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-slide" aria-labelledby="productsDropdown">
+                        <li><a class="dropdown-item" href="{% url 'products:products' %}">All Products</a></li>
+                        <li><a class="dropdown-item" href="{% url 'products:paintings' %}">Paintings</a></li>
+                        <li><a class="dropdown-item" href="{% url 'products:sculptures' %}">Sculptures</a></li>
+                        <li><a class="dropdown-item" href="{% url 'products:frames' %}">Frames</a></li>
+                        <li><a class="dropdown-item" href="{% url 'products:crafts' %}">Crafts</a></li>
+                    </ul>
+                </li>
+                <!-- SALE link -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{% url 'products:sale' %}">SALE</a>
+                </li>
+                <!-- FAQ's link -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#">FAQ's</a>
+                </li>
+                <!-- About link -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#">About</a>
+                </li>
+                <!-- Track my delivery link -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#">Track my delivery</a>
+                </li>
+                <!-- Artists link -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#">Artists</a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-2">
+            <div class="row">
+                <ul class="navbar-nav">
+                    <!-- Basket icon link -->
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'cart:cart_view' %}">
+                            <i class="fas fa-shopping-basket link-icon"></i> Cart
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'user_profile' %}">
+                            <i class="fa-solid fa-user link-icon"></i>Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#logoutModal" data-bs-toggle="modal"
+                            data-target="#logoutModal">
+                            <i class="fas fa-sign-out-alt link-icon"></i> Logout
+                        </a>
+                    </li>
+                    {% else %}
+                    <!-- Login icon link -->
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt link-icon"></i> Login
+                        </a>
+                    </li>
+                    <!-- Sign Up icon link -->
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'signup' %}">
+                            <i class="fas fa-user-plus link-icon"></i> Sign Up
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if request.user.is_superuser %}
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{% url 'dashboard' %}">
+                            <i class="fa-solid fa-screwdriver-wrench link-icon"></i>Dashboard</a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <div class="alert-box-fixed">
+                <div class="alert alert-success alert-dismissible fade show d-none navbar-alert p-1 small" id="persistent-alert" role="alert">
+                    <span id="greeting">
+                        {% if total_products == 0 %}
+                        Hi, {{ user.username }}! Welcome and happy shopping!
+                        {% else %}
+                        You have <span id="product-count"> {{ total_products }} </span> products in your cart.
+                        {% endif %}
+                    </span>
+                </div> 
+            </div>       
+            </div>
+        </div>
+    </div>
+    </div>
+</nav>
+<!-- Logout Modal -->
+<div class="modal fade authentication" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="logoutModalLabel">Confirm Logout</h5>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to log out?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<script>
+    // Show the alert when the user is logged in
+    document.getElementById("persistent-alert").classList.remove("d-none");
+</script>
+{% endif %}
